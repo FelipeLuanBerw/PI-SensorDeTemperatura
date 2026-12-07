@@ -1,6 +1,7 @@
+from sqlalchemy import BigInteger, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from sqlalchemy import Column, BigInteger, Integer, String
-from database import Base
+from app.database.connection import Base
 
 ID_TYPE = BigInteger().with_variant(Integer, "sqlite")
 
@@ -8,10 +9,13 @@ ID_TYPE = BigInteger().with_variant(Integer, "sqlite")
 class Sensor(Base):
     __tablename__ = "sensores"
 
-    id = Column(ID_TYPE, primary_key=True, index=True)
-
-    localizacao = Column(
-        String(255),
-        nullable= True
+    id: Mapped[int] = mapped_column(primary_key=True)
+    fazenda_id: Mapped[int] = mapped_column(
+        ForeignKey("fazendas.id", ondelete="CASCADE"), index=True
     )
+    localizacao: Mapped[str] = mapped_column(String(255))
 
+    fazenda: Mapped["Fazenda"] = relationship(back_populates="sensores") # type: ignore
+    medicoes: Mapped[list["Medicao"]] = relationship( # type: ignore
+        back_populates="sensor", cascade="all, delete-orphan"
+    )

@@ -1,52 +1,54 @@
+"""SensorService."""
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from models.sensor import Sensor
-from schemas.sensor import SensorUpdate
 
+from app.models.sensor import Sensor
+
+from app.schemas.sensor import SensorAtualizar, SensorCriar
+from app.services.fazenda_service import FazendaService
+from app.services.erros import NaoEncontrado, RegraInvalida
 
 class SensorService:
 
-    @staticmethod
-    def atualizar_sensor(db: Session, dados: SensorUpdate):
-
-        sensor = db.query(Sensor).filter(
-            Sensor.id == dados.id
-        ).first()
-
-        if sensor is None:
-
-            sensor = Sensor(
-                id=dados.id,
-                temperatura_maxima=dados.temperatura_maxima,
-                intervalo_leitura=dados.intervalo_leitura,
-                intervalo_envio_periodico=dados.intervalo_envio_periodico
-            )
-
-            db.add(sensor)
-
-        else:
-
-        
-            sensor.temperatura_maxima = dados.temperatura_maxima
-            sensor.intervalo_leitura = dados.intervalo_leitura
-            sensor.intervalo_envio_periodico = dados.intervalo_envio_periodico
-
+    def criar(db: Session, dados: SensorCriar) -> Sensor:
+        if not FazendaService.buscar_por_id(db, dados.fazenda_id).ativo:
+            raise RegraInvalida("Fazenda inativa")
+        sensor = Sensor(**dados.model_dump())
+        db.add(sensor)
         db.commit()
-        db.refresh(sensor)
-
         return sensor
 
-    @staticmethod
-    def buscar_sensor(db: Session, sensor_id: int):
 
-        return db.query(Sensor).filter(
-            Sensor.id == sensor_id
-        ).first()
+    def listar(
+        db: Session, fazenda_id: int, limite: int = 50, deslocamento: int = 0
+    ) -> list[Sensor]:
+        consulta = (
+            select(Sensor)
+            .where(Sensor.fazenda_id == fazenda_id)
+            .order_by(Sensor.id)
+            .limit(limite)
+            .offset(deslocamento)
+        )
+        return list(db.scalars(consulta))
 
-    @staticmethod
-    def listar_sensores(db: Session):
 
-        return db.query(Sensor).order_by(
-            Sensor.id.asc()
-        ).all()
+    def buscar_por_id(db: Session, sensor_id: int) -> Sensor:
+        sensor = db.get(Sensor, sensor_id)
+        if sensor is None:
+            raise NaoEncontrado("Sensor não encontrado")
+        return sensor
+
+
+    def atualizar(db: Session, sensor_id: int, dados: SensorAtualizar) -> Sensor:
+        sensor = SensorService.buscar_por_id(db, sensor_id)
+        for nome, valor in dados.model_dump(exclude_unset=True, exclude_none=True).items():
+            setattr(sensor, nome, valor)
+        db.commit()
+        return sensor
+
+
+    def deletar(db: Session, sensor_id: int) -> None:
+        db.delete(SensorService.buscar_por_id(db, sensor_id))
+        db.commit()

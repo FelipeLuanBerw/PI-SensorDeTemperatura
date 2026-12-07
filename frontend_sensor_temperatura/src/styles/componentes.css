@@ -1,0 +1,195 @@
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--sombra);
+  margin-bottom: 1.25rem;
+}
+
+.controles {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.controles select {
+  width: auto;
+}
+.segmentos {
+  display: inline-flex;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.segmentos button {
+  border: 0;
+  border-radius: 0;
+}
+.segmentos button + button {
+  border-left: 1px solid var(--borda);
+}
+.segmentos button[aria-pressed="true"] {
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--borda);
+  white-space: nowrap;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--suave);
+  background: var(--fundo);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.acoes-coluna {
+  text-align: right;
+}
+.acoes-coluna button + button {
+  margin-left: 0.4rem;
+}
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.selo {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.selo.alerta {
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+}
+.selo.aviso {
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+}
+.selo.neutro {
+  background: var(--acento-fraco);
+  color: var(--acento);
+}
+.selo.normal {
+  background: var(--ok-fundo);
+  color: var(--ok);
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.filtros input[type="search"] {
+  width: 280px;
+  max-width: 100%;
+}
+
+.mensagem {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+.mensagem.erro {
+  background: var(--alerta-fundo);
+  color: var(--alerta);
+}
+.mensagem.info {
+  background: var(--acento-fraco);
+  color: var(--texto);
+}
+.mensagem.ok {
+  background: var(--ok-fundo);
+  color: var(--ok);
+}
+.vazio {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--suave);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+}
+.vazio strong {
+  color: var(--texto);
+}
+.vazio p {
+  margin: 0.25rem 0 0;
+}
+.carregando {
+  color: var(--suave);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--borda);
+  border-top-color: var(--acento);
+  border-radius: 50%;
+  animation: gira 0.8s linear infinite;
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+dialog {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  padding: 0;
+  width: min(460px, calc(100vw - 2rem));
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.modal {
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+.modal > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.rodape-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

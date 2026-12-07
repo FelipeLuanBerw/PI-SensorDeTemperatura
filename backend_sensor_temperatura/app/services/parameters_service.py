@@ -1,24 +1,23 @@
 
 from sqlalchemy.orm import Session
 
-from app.models.parametro import Parametro
-
+from app.models.parametro import Parametros
 
 class ParametroService:
 
     @staticmethod
-    def buscar(db: Session) -> Parametro:
-        parametros = db.query(Parametro).filter(Parametro.id == 1).first()
+    def buscar(db: Session) -> Parametros:
+        parametros = db.query(Parametros).filter(Parametros.id == 1).first()
 
         if not parametros:
-            parametros = Parametro(id=1, indice_temperatura_umidade_aviso=68, indice_temperatura_umidade_alerta=72, intervalo_envio_periodico=60,)
+            parametros = Parametros(id=1, indice_temperatura_umidade_aviso=68, indice_temperatura_umidade_alerta=72, intervalo_envio_periodico=60,)
             db.add(parametros)
             db.flush()
 
         return parametros
 
     @staticmethod
-    def atualizar(db: Session, data) -> Parametro:
+    def atualizar(db: Session, data) -> Parametros:
         parametros = ParametroService.buscar(db)
 
         parametros.indice_temperatura_umidade_aviso = (

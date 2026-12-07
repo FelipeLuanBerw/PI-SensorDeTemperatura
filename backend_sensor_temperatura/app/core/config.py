@@ -1,20 +1,18 @@
+from functools import lru_cache
+
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    DATABASE_URL: str
-
-    SECRET_KEY: str
-
-    ALGORITHM: str = "HS256"
-
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        extra="ignore"
-    )
+    secret_key: SecretStr = Field(min_length=32)
+    database_url: str = "sqlite:///./app.db"
+    access_token_minutos: int = 15
+    refresh_token_dias: int = 7
 
 
-settings = Settings()
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

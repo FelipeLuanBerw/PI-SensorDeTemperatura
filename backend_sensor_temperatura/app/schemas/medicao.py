@@ -7,10 +7,11 @@ class MedicaoCreate(BaseModel):
     temperatura: float = Field(ge=-40, le=80)
     umidade: float = Field(ge=0, le=100)
     dispositivo_id: int = Field(gt=0)
-
-
-class MedicaoResponse(MedicaoCreate):
-    id: int
-    registrado_em: datetime
-
+    
+class MedicaoResponse(BaseModel):
+    temperatura: float 
+    umidade: float 
+    indice_temperatura_umidade: int
+    sensor_id: int 
     model_config = ConfigDict(from_attributes=True)
+

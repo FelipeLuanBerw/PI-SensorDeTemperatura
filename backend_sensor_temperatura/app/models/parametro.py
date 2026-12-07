@@ -1,23 +1,13 @@
 
-from sqlalchemy import Column, BigInteger, Integer, Float
-from database import Base
 
-class Parametro(Base):
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database.connection import Base
+
+class Parametros(Base):
     __tablename__ = "parametros"
 
-    id = Column(Integer, primary_key=True, index=True)
-
-    indice_temperatura_umidade_aviso = Column(
-        Integer,
-        nullable=False
-    )
-    
-    indice_temperatura_umidade_alerta = Column(
-        Integer,
-        nullable=False
-    )
-    
-    intervalo_envio_periodico = Column(
-        BigInteger,
-        nullable=False
-    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    indice_temperatura_umidade_aviso: Mapped[int]
+    indice_temperatura_umidade_alerta: Mapped[int]
+    intervalo_envio_periodico: Mapped[int]

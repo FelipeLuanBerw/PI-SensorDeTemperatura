@@ -1,37 +1,38 @@
-
 import os
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Carrega as configurações do .env
+# Carrega as variáveis do arquivo .env
 load_dotenv()
 
-# Obtém a URL do banco
-DATABASE_URL = os.getenv("DATABASE_URL")
+# Recupera as configurações
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = os.getenv("DB_PORT")
+DB_NAME = os.getenv("DB_NAME")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
 
-if not DATABASE_URL:
-    raise ValueError("DATABASE_URL não foi configurada!")
+# Monta a URL de conexão
+DATABASE_URL = (
+    f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}"
+    f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+)
 
-# Cria a conexão com PostgreSQL
 engine = create_engine(DATABASE_URL)
 
-# Cria sessões para acessar o banco
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
 
-# Base para criação das tabelas
 Base = declarative_base()
 
 
-# Disponibiliza uma sessão para os endpoints
 def get_db():
     db = SessionLocal()
-
     try:
         yield db
     finally:

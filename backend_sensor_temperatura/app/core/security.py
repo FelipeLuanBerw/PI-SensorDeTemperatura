@@ -1,65 +1,70 @@
+"""Security: hash de senha e tokens JWT. Não acessa o banco."""
+
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
 
-from pwdlib import PasswordHash
+from app.core.config import get_settings
 
-from core.config import settings
-
-
-password_hash = PasswordHash.recommended()
-
-
-# Gera o hash da senha
-def hash_senha(senha: str):
-
-    return password_hash.hash(senha)
+ALGORITMO = "HS256"
+_hasher = PasswordHasher()
 
 
-# Verifica a senha
-def verificar_senha(senha: str, senha_hash: str):
-
-    return password_hash.verify(
-        senha,
-        senha_hash
-    )
+class TokenInvalido(Exception):
+    pass
 
 
-# Gera o JWT
-def criar_token(dados: dict):
-
-    payload = dados.copy()
-
-    expiracao = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-    )
-
-    payload.update({
-        "exp": expiracao
-    })
-
-    token = jwt.encode(
-        payload,
-        settings.SECRET_KEY,
-        algorithm=settings.ALGORITHM
-    )
-
-    return token
+def hash_password(senha: str) -> str:
+    return _hasher.hash(senha)
 
 
-# Valida o JWT
-def verificar_token(token: str):
-
+def verificar_senha(senha: str, senha_hash: str) -> bool:
     try:
+        return _hasher.verify(senha_hash, senha)
+    except (VerificationError, InvalidHashError):
+        return False
 
-        payload = jwt.decode(
+
+def _criar_token(usuario_id: int, tipo: str, validade: timedelta) -> str:
+    agora = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(usuario_id),
+        "type": tipo,
+        "jti": str(uuid.uuid4()),
+        "iat": agora,
+        "exp": agora + validade,
+    }
+    chave = get_settings().secret_key.get_secret_value()
+    return jwt.encode(payload, chave, algorithm=ALGORITMO)
+
+
+def criar_access_token(usuario_id: int) -> str:
+    minutos = get_settings().access_token_minutos
+    return _criar_token(usuario_id, "access", timedelta(minutes=minutos))
+
+
+def criar_refresh_token(usuario_id: int) -> str:
+    dias = get_settings().refresh_token_dias
+    return _criar_token(usuario_id, "refresh", timedelta(days=dias))
+
+
+def decodificar_token(token: str) -> dict:
+    try:
+        return jwt.decode(
             token,
-            settings.SECRET_KEY,
-            algorithms=[settings.ALGORITHM]
+            get_settings().secret_key.get_secret_value(),
+            algorithms=[ALGORITMO],
+            options={"require": ["sub", "type", "jti", "iat", "exp"]},
         )
+    except jwt.InvalidTokenError as erro:
+        raise TokenInvalido("Token inválido ou expirado") from erro
 
-        return payload
 
-    except jwt.InvalidTokenError:
-
-        return None
+def verificar_token(token: str, tipo: str) -> dict:
+    payload = decodificar_token(token)
+    if payload["type"] != tipo:
+        raise TokenInvalido("Tipo de token incorreto")
+    return payload

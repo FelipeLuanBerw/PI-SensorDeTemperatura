@@ -1,0 +1,60 @@
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+@media (prefers-contrast: more) {
+  button,
+  input,
+  select,
+  .cartao,
+  .resumo,
+  .tabela-rolagem,
+  tr,
+  dialog {
+    border-color: var(--suave);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .topo,
+  .lateral,
+  .cabecalho .acoes,
+  .filtros,
+  .paginacao,
+  .acoes-coluna,
+  .segmentos,
+  .controles {
+    display: none !important;
+  }
+  .app {
+    display: block;
+  }
+  main {
+    padding: 0;
+    max-width: none;
+  }
+  .cartao,
+  .resumo,
+  .tabela-rolagem {
+    box-shadow: none;
+    break-inside: avoid;
+    border-color: #999;
+  }
+  .tabela-rolagem {
+    overflow: visible;
+  }
+  th,
+  td {
+    white-space: normal;
+    border-bottom-color: #ccc;
+  }
+  a {
+    color: inherit;
+  }
+}

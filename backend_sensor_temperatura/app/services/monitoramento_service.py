@@ -4,7 +4,9 @@ from app.services.alerta_service import AlertaService
 from app.services.aviso_service import AvisoService
 from app.services.medicao_service import MedicaoService
 from app.services.parameters_service import ParametroService
+from app.services.registro_periodico_service import RegistroPeriodicoService
 from app.services.sensor_service import SensorService
+from app.services.erros import NaoEncontrado
 
 
 class MonitoramentoService:
@@ -12,7 +14,9 @@ class MonitoramentoService:
     @staticmethod
     def processar(db: Session, dados):
         try:
-            sensor = SensorService.buscar(db=db, id= int(dados.dispositivoId))
+            sensor = SensorService.buscar_por_id(db=db, sensor_id= int(dados.dispositivo_id))
+            if not sensor:
+                raise NaoEncontrado("Sensor não encontrado!")
         
             temperatura = int(dados.temperatura)
             umidade = int(dados.umidade)
@@ -21,7 +25,6 @@ class MonitoramentoService:
                 temperatura,
                 umidade
             )
-
 
             parametros = ParametroService.buscar(db)
 
@@ -32,6 +35,7 @@ class MonitoramentoService:
                     motivo="ALERTA",
                     temperatura=temperatura,
                     umidade=umidade,
+                    itu=itu,
                     dispositivo_id=dados.dispositivo_id
                 )
 
@@ -47,6 +51,7 @@ class MonitoramentoService:
                     motivo="AVISO",
                     temperatura=temperatura,
                     umidade=umidade,
+                    itu=itu,
                     dispositivo_id=dados.dispositivo_id
                 )
 
@@ -57,12 +62,13 @@ class MonitoramentoService:
 
             else:
 
-                MedicaoService.registrar_periodicamente(
+                RegistroPeriodicoService.registrar_periodicamente(
                     db=db,
                     temperatura=temperatura,
                     umidade=umidade,
+                    itu=itu,
                     dispositivo_id=dados.dispositivo_id,
-                    intervalo=parametros.intervalo
+                    intervalo_periodico=parametros.intervalo_envio_periodico
                 )
 
             db.commit()

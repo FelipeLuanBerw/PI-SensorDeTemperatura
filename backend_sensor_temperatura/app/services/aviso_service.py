@@ -2,32 +2,19 @@
 from sqlalchemy.orm import Session
 
 from app.models.aviso import Aviso
+from app.services.eventos import EventosService
 
 
 class AvisoService:
 
-    @staticmethod
     def criar(db: Session, medicao_id: int) -> Aviso:
+        return EventosService.criar(db, Aviso, medicao_id)
+        
+    def listar(
+        db: Session, fazenda_id: int, limite: int = 50, deslocamento: int = 0
+    ) -> list[Aviso]:
+        return EventosService.listar(db, Aviso, fazenda_id, limite, deslocamento)
 
-        aviso = Aviso(
-            medicao_id=medicao_id
-        )
 
-        db.add(aviso)
-        db.flush()
-
-        return aviso
-
-    @staticmethod
-    def listar(db: Session) -> list[Aviso]:
-        return db.query(Aviso).all()
-
-    @staticmethod
-    def buscar_por_id(
-        db: Session,
-        aviso_id: int
-    ) -> Aviso | None:
-
-        return db.query(Aviso).filter(
-            Aviso.id == aviso_id
-        ).first()
+    def buscar_por_id(db: Session, alerta_id: int) -> Aviso:
+        return EventosService.buscar_por_id(db, Aviso, alerta_id)

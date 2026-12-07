@@ -1,33 +1,37 @@
-from typing import Optional
-
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field
 
 
-class UsuarioCreate(BaseModel):
+from app.models.permissao import Permissao
+from app.schemas.base import Resposta
 
-    nome: str = Field(min_length=2, max_length=100)
+
+class UsuarioCriar(BaseModel):
+    nome: str = Field(min_length=1, max_length=120)
     email: EmailStr
     senha: str = Field(min_length=8, max_length=128)
 
 
-class UsuarioResponse(BaseModel):
+class UsuarioAtualizar(BaseModel):
+    nome: str | None = Field(None, min_length=1, max_length=120)
+    email: EmailStr | None = None
+    senha: str | None = Field(None, min_length=8, max_length=128)
+    ativo: bool | None = None
 
+
+class UsuarioResposta(Resposta):
     id: int
     nome: str
-    email: EmailStr
+    email: str
     ativo: bool
-    permissao: str
-    model_config = ConfigDict(from_attributes=True)
-    
-
-class UsuarioUpdate(BaseModel):
-
-    nome: Optional[str] = Field(default=None, min_length=2, max_length=100)
-    email: Optional[EmailStr] = None
-    senha: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    superadmin: bool
 
 
-class TokenResponse(BaseModel):
+class VinculoEntrada(BaseModel):
+    permissao: Permissao
 
-    access_token: str
-    token_type: str = "bearer"
+
+class VinculoResposta(Resposta):
+    id: int
+    usuario_id: int
+    fazenda_id: int
+    permissao: Permissao
