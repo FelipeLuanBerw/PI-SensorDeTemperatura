@@ -97,6 +97,8 @@ class UsuarioService:
         if vinculo is None:
             vinculo = UsuarioFazenda(usuario_id=usuario_id, fazenda_id=fazenda_id)
             db.add(vinculo)
+        elif vinculo.permissao == Permissao.MODERADOR and Permissao(permissao) != Permissao.MODERADOR:
+            UsuarioService._exigir_outro_admin(db, vinculo)
         vinculo.permissao = Permissao(permissao)
         db.commit()
         return vinculo
@@ -106,6 +108,8 @@ class UsuarioService:
         vinculo = UsuarioService._vinculo(db, usuario_id, fazenda_id)
         if vinculo is None:
             raise NaoEncontrado("Vínculo não encontrado")
+        if vinculo.permissao == Permissao.MODERADOR:
+            UsuarioService._exigir_outro_admin(db, vinculo)
         db.delete(vinculo)
         db.commit()
 

@@ -1,4 +1,4 @@
-"""Security: hash de senha e tokens JWT. Não acessa o banco."""
+
 
 import uuid
 from datetime import datetime, timedelta, timezone

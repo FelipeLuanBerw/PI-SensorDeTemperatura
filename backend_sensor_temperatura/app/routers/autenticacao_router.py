@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
+from app.core import limite_login
 from app.core.permissions import exigir_autenticacao, nao_autorizado, oauth2_scheme
 from app.core.security import TokenInvalido
 from app.database.connection import get_db
@@ -17,12 +18,26 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 @router.post("/login", response_model=Tokens)
 def login(
-    form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+    request: Request,
+    form: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
 ):
+    origem = request.client.host if request.client else "?"
+    chave = f"{origem}|{form.username.strip().lower()}"
+    espera = limite_login.bloqueado(chave)
+    if espera:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Muitas tentativas. Tente novamente mais tarde.",
+            {"Retry-After": str(espera)},
+        )
     try:
-        return AutenticacaoService.login(db, form.username, form.password)
+        tokens = AutenticacaoService.login(db, form.username, form.password)
     except CredenciaisInvalidas as erro:
+        limite_login.registrar_falha(chave)
         raise nao_autorizado(str(erro)) from erro
+    limite_login.limpar(chave)
+    return tokens
 
 
 @router.get("/me", response_model=UsuarioResposta)

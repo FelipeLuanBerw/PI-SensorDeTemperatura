@@ -14,7 +14,7 @@ from app.services.usuario_service import UsuarioService
 
 router = APIRouter(prefix="/fazendas", tags=["Fazendas"])
 pode_ler = [Depends(exigir_permissao(*TODAS))]
-moderador = [Depends(exigir_permissao(MODERADOR))]
+moderador = [Depends(exigir_permissao(*MODERADOR))]
 pode_administrar = [Depends(exigir_superadmin)]
 
 @router.post("", response_model=FazendaResposta, status_code=201)

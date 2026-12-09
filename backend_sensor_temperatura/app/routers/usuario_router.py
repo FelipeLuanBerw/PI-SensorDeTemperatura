@@ -14,7 +14,7 @@ from app.schemas.usuario import UsuarioAtualizar, UsuarioCriar, UsuarioResposta
 from app.services.usuario_service import UsuarioService 
 
 router = APIRouter(prefix="/usuarios", tags=["Usuários"])
-pode_administrar = [Depends(exigir_permissao(MODERADOR))]
+pode_administrar = [Depends(exigir_permissao(*MODERADOR))]
 
 def _proprio_ou_superadmin(usuario: Usuario, usuario_id: int) -> None:
     if usuario.id != usuario_id and not usuario.superadmin:
@@ -68,9 +68,9 @@ def atualizar(
 @router.delete("/{usuario_id}", status_code=204)
 def deletar(
     usuario_id: int,
-    atual: Usuario = Depends(exigir_permissao(*MODERADOR)),
+    atual: Usuario = Depends(exigir_superadmin),
     db: Session = Depends(get_db),
 ):
     if atual.id == usuario_id:
         raise HTTPException(status.HTTP_409_CONFLICT, "Você não pode se desativar")
-    UsuarioService.deletar(db, usuario_id)
+    UsuarioService.desativar(db, usuario_id)

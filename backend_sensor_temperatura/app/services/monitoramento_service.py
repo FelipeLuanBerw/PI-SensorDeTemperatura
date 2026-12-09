@@ -6,18 +6,16 @@ from app.services.medicao_service import MedicaoService
 from app.services.parameters_service import ParametroService
 from app.services.registro_periodico_service import RegistroPeriodicoService
 from app.services.sensor_service import SensorService
-from app.services.erros import NaoEncontrado
 
 
 class MonitoramentoService:
 
     @staticmethod
-    def processar(db: Session, dados):
+    def processar(db: Session, dados) -> tuple[str, int] | None:
+        evento = None
         try:
             sensor = SensorService.buscar_por_id(db=db, sensor_id= int(dados.dispositivo_id))
-            if not sensor:
-                raise NaoEncontrado("Sensor não encontrado!")
-        
+
             temperatura = int(dados.temperatura)
             umidade = int(dados.umidade)
             
@@ -43,6 +41,7 @@ class MonitoramentoService:
                     db=db,
                     medicao_id=medicao.id
                 )
+                evento = ("ALERTA", medicao.id)
 
             elif itu >= parametros.indice_temperatura_umidade_aviso:
 
@@ -59,6 +58,7 @@ class MonitoramentoService:
                     db=db,
                     medicao_id=medicao.id
                 )
+                evento = ("AVISO", medicao.id)
 
             else:
 
@@ -72,6 +72,7 @@ class MonitoramentoService:
                 )
 
             db.commit()
+            return evento
 
         except Exception:
             db.rollback()

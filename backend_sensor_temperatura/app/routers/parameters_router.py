@@ -1,5 +1,3 @@
-"""Há um único conjunto de parâmetros, por isso só consulta e atualização."""
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 

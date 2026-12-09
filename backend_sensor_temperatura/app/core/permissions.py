@@ -1,10 +1,12 @@
+import hmac
 from collections.abc import Callable
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import TokenInvalido
 
 from app.database.connection import get_db
@@ -62,8 +64,8 @@ def exigir_permissao(*permitidas: Permissao) -> Callable[..., Usuario]:
 
 
 TODAS = tuple(Permissao)
-MODERADOR = (Permissao.MODERADOR)
-USUARIO = (Permissao.USUARIO)
+MODERADOR = (Permissao.MODERADOR,)
+USUARIO = (Permissao.USUARIO,)
 
 def garantir_acesso(
     db: Session, usuario: Usuario, fazenda_id: int, permitidas: tuple[Permissao, ...]
@@ -79,3 +81,14 @@ def exigir_superadmin(usuario: Usuario = Depends(exigir_autenticacao)) -> Usuari
     if not usuario.superadmin:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Permissão insuficiente")
     return usuario
+
+
+def exigir_chave_dispositivo(x_api_key: str | None = Header(None, alias="X-API-Key")) -> None:
+    chave = get_settings().device_api_key
+    if chave is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Chave de dispositivo não configurada"
+        )
+    esperada = chave.get_secret_value().encode()
+    if not x_api_key or not hmac.compare_digest(x_api_key.encode(), esperada):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Chave de dispositivo inválida")

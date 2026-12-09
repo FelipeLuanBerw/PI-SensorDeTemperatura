@@ -14,7 +14,7 @@ from app.services.sensor_service import SensorService
 router = APIRouter(prefix="/sensores", tags=["Sensores"])
 
 pode_ler = [Depends(exigir_permissao(*TODAS))]
-moderador = [Depends(exigir_permissao(MODERADOR))]
+moderador = [Depends(exigir_permissao(*MODERADOR))]
 
 
 def _autorizado(db: Session, usuario: Usuario, sensor_id: int, permitidas) -> Sensor:
